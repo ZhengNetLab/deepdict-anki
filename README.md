@@ -13,7 +13,7 @@ Every word you look up is also saved to a file that Anki can import, so you can 
 Requires Python 3.8+.
 
 ```bash
-pip install openai python-dotenv
+pip install openai python-dotenv prompt_toolkit
 ```
 
 Create a `.env` file next to `Deepdict.py`:
@@ -37,11 +37,33 @@ das Haus, die Häuser：房子
 Das Haus ist groß. 这房子很大。
 ```
 
-Run it with no arguments for interactive mode. Type one query per line, and press `Ctrl+Z` then `Enter` (Windows) or `Ctrl+D` (macOS/Linux) to quit:
+Run it with no arguments for interactive mode. Type one query per line. Type `/exit` or press `Ctrl+D` to quit:
 
 ```bash
 python Deepdict.py
 ```
+
+Interactive mode keeps a history of your input, which you can browse with the ↑ and ↓ keys. The history is saved in `.deepdict_history` next to the script.
+
+### Managing words
+
+In interactive mode, a line that starts with `/` is a command, not a query. When you type `/`, a menu of commands appears. After `/del `, `/edit ` or `/redo `, press `Tab` to complete a word from your list.
+
+| Command | What it does |
+|---------|--------------|
+| `/list` | Show the 20 newest words. `/list5` or `/list 5` shows the 5 newest, `/list all` shows every word. |
+| `/find Haus` | Search fronts and backs, ignoring case |
+| `/del Haus` | Delete a word, after you confirm with `y` |
+| `/edit Haus` | Edit the front and the back. Both open with the current text filled in. In the back, `Enter` starts a new line, and `Esc` then `Enter` saves. `Ctrl+C` cancels. |
+| `/redo Haus` | Look the word up again and show the new result. Type `y` to replace the old back with it. |
+| `/undo` | Undo the last delete, edit or redo. You can undo several steps in a row. The undo history is lost when you quit. |
+| `/help` | List the commands |
+| `/exit` | Quit |
+
+- Leave out the word after `/del`, `/edit` or `/redo` and the command acts on the word you just looked up. For example, look up `Haus`, then type `/redo` if you don't like the result.
+- A word must match a front exactly. If no front matches, a front that differs only in case is used, as long as there is only one.
+- You can shorten a command to any prefix that matches only one command, such as `/li5` for `/list5`.
+- Every change rewrites `anki/deepdict.txt`. The new file is written to a temporary file first, so an error can't leave the original half-written.
 
 On Windows, `Deepdict.bat` wraps the script. Put this folder on your `PATH` and you can run `deepdict Haus` from anywhere. It finds `Deepdict.py` relative to its own location, so it keeps working if you move or clone the project.
 
@@ -72,10 +94,15 @@ Haus	das Haus, die Häuser：房子<br>Das Haus ist groß. 这房子很大。	de
 ### Importing into Anki
 
 1. In Anki, choose **File → Import** and select `anki/deepdict.txt`.
-2. The header lines set the note type, deck (`Deutsch::Deepdict`), and tags for you. Set **Existing notes** to **Preserve**.
+2. The header lines set the note type, deck (`Deutsch::Deepdict`), and tags for you. Set **Existing notes** to **Update**.
 3. Click **Import**.
 
-You don't need to empty the file after importing. When you re-import the growing file, Anki matches notes by their first field and leaves cards you are already studying untouched.
+You don't need to empty the file after importing. When you re-import the growing file, Anki matches notes by their first field. **Update** copies backs you changed with `/edit` or `/redo` into those notes and keeps your review progress.
+
+Some changes don't carry over to Anki:
+
+- **Deleting a word** removes it from the file but not from Anki. Delete the card in Anki yourself.
+- **Changing a front** makes Anki treat the word as a new note. The note with the old front stays in Anki until you delete it there.
 
 ## Configuration
 

@@ -1,3 +1,4 @@
 .env
 anki/
 __pycache__/
+.deepdict_history
