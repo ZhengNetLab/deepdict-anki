@@ -104,6 +104,56 @@ Some changes don't carry over to Anki:
 - **Deleting a word** removes it from the file but not from Anki. Delete the card in Anki yourself.
 - **Changing a front** makes Anki treat the word as a new note. The note with the old front stays in Anki until you delete it there.
 
+## Web app (iPhone)
+
+`web/` holds the same dictionary as a small web app you can add to your iPhone home screen. It runs on Cloudflare Workers, which is free for personal use. The DeepSeek key stays on the server, and every request needs a passphrase you choose.
+
+- Same prompt, sentence rule, and duplicate check as the CLI. Words are saved to a list on the server.
+- **Export Anki file** gives you a `deepdict.txt` in the same format as the CLI. On iPhone it opens the share sheet, so you can save it to Files or AirDrop it to your computer.
+- **Add to AnkiMobile** creates the card directly in AnkiMobile, if you have it installed.
+- `https://<your-app>/?q=Haus` looks a word up straight away. You can use this from an iOS Shortcut in the share sheet.
+
+### Deploy
+
+Requires Node.js 18+ and a free Cloudflare account.
+
+```bash
+cd web
+npm install
+npx wrangler login
+npx wrangler kv namespace create DEEPDICT
+```
+
+Copy the `id` that the last command prints into `kv_namespaces` in `web/wrangler.jsonc`. Then set the two secrets. Wrangler prompts for each value. For `APP_TOKEN`, choose a long passphrase.
+
+```bash
+npx wrangler secret put DEEPSEEK_API_KEY
+npx wrangler secret put APP_TOKEN
+npx wrangler deploy
+```
+
+`deploy` prints the app's URL, such as `https://deepdict.<your-subdomain>.workers.dev`. On your iPhone:
+
+1. Open the URL in Safari.
+2. Tap **Share → Add to Home Screen**.
+3. Open the app and enter your `APP_TOKEN`. It is stored only on that device.
+
+> **In mainland China** `*.workers.dev` addresses are often unreachable. If the page won't load, add a domain you own to Cloudflare and attach it to the Worker under **Workers & Pages → deepdict → Settings → Domains & Routes**.
+
+### Local development
+
+```bash
+cd web
+cp .dev.vars.example .dev.vars   # then fill in both values
+npm run dev
+```
+
+The app runs at `http://localhost:8787`. Locally, saved words go to a local store under `web/.wrangler/` and never reach the deployed list.
+
+### Moving words into Anki
+
+The web list and `anki/deepdict.txt` from the CLI are separate. Import both files into Anki. Anki matches notes by their first field, so a word you looked up in both places stays one card.
+
 ## Configuration
 
 These live at the top of `Deepdict.py`:
@@ -112,3 +162,5 @@ These live at the top of `Deepdict.py`:
 - `model`: the DeepSeek model, `deepseek-flash` by default
 - `ANKI_FILE` / `ANKI_HEADER`: where the export goes, plus the deck and note type
 - `is_sentence()`: the rule that separates words from sentences
+
+The web app keeps its own copies of `SYSTEM`, `ANKI_HEADER`, and the sentence rule in `web/src/worker.js`. If you change them in one place, change them in the other too. Its model is set by `MODEL` in `web/wrangler.jsonc`.

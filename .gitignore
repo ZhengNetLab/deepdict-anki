@@ -2,3 +2,6 @@
 anki/
 __pycache__/
 .deepdict_history
+web/node_modules/
+web/.wrangler/
+web/.dev.vars

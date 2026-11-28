@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Deepdict</title>
+  <meta name="description" content="德汉词典，查过的单词可导出到 Anki">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1c1e" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Deepdict">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Deepdict</h1>
+      <button id="settings-btn" class="icon-btn" type="button" aria-label="设置">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm7.43-2.53a7.8 7.8 0 0 0 0-1.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.4 7.4 0 0 0-1.68-.97l-.36-2.54A.5.5 0 0 0 14.13 2h-3.84a.5.5 0 0 0-.5.42l-.36 2.54a7.4 7.4 0 0 0-1.68.97l-2.39-.96a.5.5 0 0 0-.6.22L2.84 8.51a.5.5 0 0 0 .12.64l2.03 1.58a7.8 7.8 0 0 0 0 1.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.52.39 1.08.72 1.68.97l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54a7.4 7.4 0 0 0 1.68-.97l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58Z"/></svg>
+      </button>
+    </header>
+
+    <form id="search">
+      <input id="query" type="search" name="q" placeholder="德语或中文，单词或句子"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+             enterkeyhint="search" maxlength="500" required>
+      <button id="go" type="submit">查</button>
+    </form>
+
+    <section id="result" class="card" hidden aria-live="polite">
+      <div class="result-head">
+        <span id="result-query" class="result-query"></span>
+        <span id="result-status" class="badge"></span>
+      </div>
+      <p id="result-text" class="result-text"></p>
+      <div class="actions">
+        <button id="copy-btn" type="button" class="ghost">复制</button>
+        <a id="ankimobile-btn" class="ghost button">加到 AnkiMobile</a>
+      </div>
+    </section>
+
+    <p id="error" class="error" hidden role="alert"></p>
+
+    <section class="words">
+      <div class="words-head">
+        <h2>单词本 <span id="count" class="count"></span></h2>
+        <button id="export-btn" type="button" class="ghost" disabled>导出 Anki 文件</button>
+      </div>
+      <ul id="list"></ul>
+      <p id="empty" class="muted" hidden>查过的单词会出现在这里。句子不会保存。</p>
+    </section>
+  </main>
+
+  <dialog id="settings">
+    <form method="dialog" id="settings-form">
+      <h2>访问口令</h2>
+      <p class="muted">部署时用 <code>wrangler secret put APP_TOKEN</code> 设置的口令。只保存在这台设备上。</p>
+      <input id="token" type="password" autocomplete="current-password" required>
+      <div class="dialog-actions">
+        <button value="cancel" type="button" id="settings-cancel" class="ghost">取消</button>
+        <button value="ok" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
